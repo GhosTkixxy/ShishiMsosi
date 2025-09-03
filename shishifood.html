@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shishi-Food Delivery</title>
+    <style>
+        /* Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+            padding-bottom: 70px; /* Add padding to prevent content from being hidden behind bottom nav */
+        }
+
+        /* Splash Screen */
+        .splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #ff6b6b;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease;
+        }
+
+        .splash-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .splash-logo {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            animation: bounce 1.5s infinite;
+        }
+
+        .splash-text {
+            font-size: 1.5rem;
+            color: white;
+            font-weight: 500;
+            margin-bottom: 2rem;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        /* Language Toggle */
+        .language-toggle {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 1001;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            padding: 5px;
+            display: flex;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .language-btn {
+            background: none;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .language-btn.active {
+            background-color: #ff6b6b;
+            color: white;
+        }
+
+
+
+        /* Header Styles - Simplified since we're moving navigation to bottom */
+        header {
+            background-color: #ff6b6b;
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo i {
+            margin-right: 10px;
+        }
+
+        .cart-icon {
+            position: relative;
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: #ffe66d;
+            color: #333;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        /* Enhanced Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 0.5rem 0;
+            box-shadow: 0 -2px 15px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+            border-top-left-radius: 15px;
+            border-top-right-radius: 15px;
+        }
+
+        .nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: #666;
+            font-size: 0.75rem;
+            transition: all 0.3s;
+            padding: 5px 10px;
+            border-radius: 10px;
+            width: 20%;
+            text-align: center;
+        }
+
+        .nav-btn i {
+            font-size: 1.4rem;
+            margin-bottom: 0.2rem;
+            transition: all 0.3s;
+        }
+
+        .nav-btn.active {
+            color: #ff6b6b;
+            background-color: rgba(255, 107, 107, 0.1);
+            transform: translateY(-5px);
+        }
+
+        .nav-btn.active i {
+            transform: scale(1.2);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+            padding: 0 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .hero h1 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            max-width: 700px;
+        }
+
+        .search-bar {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            border: none;
+            border-radius: 4px 0 0 4px;
+            font-size: 1rem;
+        }
+
+        .search-bar button {
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 0 1.5rem;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .search-bar button:hover {
+            background-color: #ff5252;
+        }
+        /* Main Content */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: #333;
+            position: relative;
+            padding-bottom: 0.5rem;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background-color: #ff6b6b;
+        }
+
+        /* Food Categories */
+        .categories {
+            display: flex;
+            overflow-x: auto;
+            gap: 1rem;
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+            scrollbar-width: thin;
+            scrollbar-color: #ff6b6b #f5f5f5;
+        }
+
+        .categories::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .categories::-webkit-scrollbar-track {
+            background: #f5f5f5;
+            border-radius: 10px;
+        }
+
+        .categories::-webkit-scrollbar-thumb {
+            background-color: #ff6b6b;
+            border-radius: 10px;
+        }
+
+        .category {
+            background-color: white;
+            border-radius: 8px;
+            padding: 0.8rem 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            font-weight: 500;
+            min-width: max-content;
+        }
+
+        .category:hover, .category.active {
+            background-color: #ff6b6b;
+            color: white;
+        }
+
+        /* Food Items Grid */
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .food-card {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .food-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .food-img {
+            height: 200px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .food-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .food-card:hover .food-img img {
+            transform: scale(1.05);
+        }
+
+        .category-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: rgba(255, 107, 107, 0.9);
+            color: white;
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .food-info {
+            padding: 1.5rem;
+        }
+
+        .food-title {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .food-description {
+            color: #666;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .food-price {
+            font-weight: bold;
+            color: #ff6b6b;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .add-to-cart {
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        .add-to-cart:hover {
+            background-color: #ff5252;
+        }
+        /* Cart Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .cart-items {
+            margin: 1.5rem 0;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-title {
+            font-weight: 500;
+        }
+
+        .cart-item-price {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+
+        .cart-item-quantity {
+            display: flex;
+            align-items: center;
+            margin: 0 1rem;
+        }
+
+        .quantity-btn {
+            background-color: #eee;
+            border: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .quantity {
+            margin: 0 0.5rem;
+        }
+
+        .remove-item {
+            color: #ff6b6b;
+            cursor: pointer;
+        }
+
+        .cart-total {
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: right;
+            margin: 1.5rem 0;
+        }
+
+        /* Payment Options */
+        .payment-options {
+            margin: 1.5rem 0;
+        }
+
+        .payment-title {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .payment-method {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .payment-method:hover {
+            border-color: #ff6b6b;
+            background-color: #fff9f9;
+        }
+
+        .payment-method.active {
+            border-color: #ff6b6b;
+            background-color: #fff0f0;
+        }
+
+        .payment-method img {
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+            margin-bottom: 0.5rem;
+        }
+
+        .payment-method span {
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        /* Delivery Info */
+        .delivery-info {
+            margin: 1.5rem 0;
+        }
+
+        .delivery-info h3 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .delivery-info input, .delivery-info textarea {
+            width: 100%;
+            padding: 0.8rem;
+            margin-bottom: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .delivery-info textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        /* Checkout Button */
+        .checkout-btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        .checkout-btn:hover {
+            background-color: #3e8e41;
+        }
+
+        .checkout-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        /* Order Confirmation */
+        .order-confirmation {
+            text-align: center;
+            padding: 2rem;
+            display: none;
+        }
+
+        .order-confirmation i {
+            font-size: 4rem;
+            color: #4CAF50;
+            margin-bottom: 1rem;
+        }
+
+        .order-confirmation h2 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .order-confirmation p {
+            font-size: 1.1rem;
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Footer */
+        footer {
+            background-color: #333;
+            color: white;
+            padding: 3rem 2rem;
+            margin-top: 3rem;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+        }
+
+        .footer-column h3 {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            padding-bottom: 0.5rem;
+        }
+
+        .footer-column h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 40px;
+            height: 3px;
+            background-color: #ff6b6b;
+        }
+
+        .footer-column ul {
+            list-style: none;
+        }
+
+        .footer-column ul li {
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-column ul li a {
+            color: #ddd;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-column ul li a:hover {
+            color: #ff6b6b;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-icons a {
+            color: white;
+            background-color: #444;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.3s;
+        }
+
+        .social-icons a:hover {
+            background-color: #ff6b6b;
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #444;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+        /* Swahili Language Specific Styles */
+        .swahili-text {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            letter-spacing: 0.5px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+
+            .food-grid {
+                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            }
+
+            .payment-methods {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+
+            .bottom-nav {
+                padding: 0.5rem 0;
+            }
+
+            .nav-btn {
+                font-size: 0.7rem;
+                padding: 5px;
+            }
+
+            .nav-btn i {
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero {
+                height: 250px;
+            }
+
+            .hero h1 {
+                font-size: 1.5rem;
+            }
+
+            .search-bar {
+                flex-direction: column;
+            }
+
+            .search-bar input {
+                border-radius: 4px;
+                margin-bottom: 0.5rem;
+            }
+
+            .search-bar button {
+                border-radius: 4px;
+                padding: 0.8rem;
+            }
+
+            .categories {
+                padding-bottom: 0.5rem;
+            }
+
+            .modal-content {
+                padding: 1.5rem;
+            }
+
+            .payment-methods {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .bottom-nav {
+                border-top-left-radius: 10px;
+                border-top-right-radius: 10px;
+            }
+
+            .nav-btn {
+                font-size: 0.6rem;
+            }
+
+            .nav-btn i {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div class="splash-screen" id="splashScreen">
+        <div class="splash-logo">🍔 Shishi food</div>
+        <div class="splash-text">Delicious meals delivered fast</div>
+    </div>
+
+    <!-- Enhanced Language Toggle -->
+    
+
+    <!-- Simplified Header -->
+    <header>
+    <div class="language-toggle">
+        <button class="language-btn active" id="englishBtn"><i>🌐</i>EN</button>
+        <button class="language-btn" id="swahiliBtn"><i>🌍</i>SW</button>
+    </div><br><br><br>  
+        <div class="header-container">
+            <div class="logo">
+                <i>🍔</i>
+                <span id="appName">Shishi</span>
+            </div><br>
+            <div class="cart-icon" id="cartIcon">
+                🛒
+                <span class="cart-count" id="cartCount">0</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1 id="heroTitle">Delicious Food Delivered To Your Doorstep</h1>
+        <p id="heroSubtitle">Order from your favorite restaurants with just a few clicks and enjoy a quick delivery service</p>
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Search for restaurants or dishes...">
+            <button id="searchBtn">Search</button>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <h2 class="section-title" id="menuTitle">Our Menu</h2>
+        
+        <!-- Food Categories -->
+        <div class="categories">
+            <div class="category active" data-category="all" id="categoryAll">All</div>
+            <div class="category" data-category="Burgers" id="categoryBurgers">Burgers</div>
+            <div class="category" data-category="Pizza" id="categoryPizza">Pizza</div>
+            <div class="category" data-category="Sushi" id="categorySushi">Sushi</div>
+            <div class="category" data-category="Pasta" id="categoryPasta">Pasta</div>
+            <div class="category" data-category="Salads" id="categorySalads">Salads</div>
+            <div class="category" data-category="Desserts" id="categoryDesserts">Desserts</div>
+            <div class="category" data-category="Drinks" id="categoryDrinks">Drinks</div>
+        </div>
+
+        <!-- Food Items Grid -->
+        <div class="food-grid" id="foodGrid">
+            <!-- Food items will be dynamically added here -->
+        </div>
+    </div>
+
+    <!-- Enhanced Bottom Navigation -->
+    <div class="bottom-nav">
+        <a href="#" class="nav-btn active" id="bottomNavHome">
+            <i>🏠</i>
+            <span id="bottomNavHomeText">Home</span>
+        </a>
+        <a href="#" class="nav-btn" id="bottomNavMenu">
+            <i>🍽️</i>
+            <span id="bottomNavMenuText">Menu</span>
+        </a>
+        <a href="#" class="nav-btn" id="bottomNavCart">
+            <i>🛒</i>
+            <span id="bottomNavCartText">Cart</span>
+        </a>
+        <a href="#" class="nav-btn" id="bottomNavFavorites">
+            <i>❤️</i>
+            <span id="bottomNavFavoritesText">Favorites</span>
+        </a>
+        <a href="#" class="nav-btn" id="bottomNavAccount">
+            <i>👤</i>
+            <span id="bottomNavAccountText">Account</span>
+        </a>
+    </div>
+
+    <!-- Cart Modal -->
+    <div class="modal" id="cartModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeModal">&times;</span>
+            <div id="cartContent">
+                <h2 id="cartTitle">Your Cart</h2>
+                <div class="cart-items" id="cartItems">
+                    <!-- Cart items will be dynamically added here -->
+                </div>
+                <div class="cart-total">
+                    <span id="totalText">Total:</span> Tsh <span id="cartTotal">0.00</span>
+                </div>
+
+                <!-- Payment Options -->
+                <div class="payment-options">
+                    <h3 class="payment-title" id="paymentTitle">Select Payment Method</h3>
+                    <div class="payment-methods">
+                        <div class="payment-method" data-method="mpesa">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/1/15/M-PESA_LOGO-01.svg" alt="M-Pesa">
+                            <span>M-Pesa</span>
+                        </div>
+                        <div class="payment-method" data-method="tigopesa">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/7/7c/Tigo_Pesa.png" alt="Tigo Pesa">
+                            <span>Tigo Pesa</span>
+                        </div>
+                        <div class="payment-method" data-method="airtelmoney">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/9/9f/Airtel_Money_Logo.png" alt="Airtel Money">
+                            <span>Airtel Money</span>
+                        </div>
+                        <div class="payment-method" data-method="halopesa">
+                            <img src="https://halopesa.co.tz/wp-content/uploads/2021/08/halopesa-logo.png" alt="HaloPesa">
+                            <span>HaloPesa</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Delivery Information -->
+                <div class="delivery-info">
+                    <h3 id="deliveryInfoTitle">Delivery Information</h3>
+                    <input type="text" id="deliveryName" placeholder="Your Name" required>
+                    <input type="tel" id="deliveryPhone" placeholder="Phone Number" required>
+                    <textarea id="deliveryAddress" placeholder="Delivery Address" required></textarea>
+                    <textarea id="deliveryNotes" placeholder="Special Instructions (optional)"></textarea>
+                </div>
+
+                <button class="checkout-btn" id="checkoutBtn" disabled><span id="checkoutText">Proceed to Payment</span></button>
+            </div>
+
+            <!-- Order Confirmation -->
+            <div class="order-confirmation" id="orderConfirmation">
+                <div>✅</div>
+                <h2 id="confirmationTitle">Order Confirmed!</h2>
+                <p id="confirmationText1">Your payment was successful and your order is being prepared.</p>
+                <p id="confirmationText2">You will receive a payment confirmation on your phone shortly.</p>
+                <p id="deliveryTimeText">Estimated delivery time: <strong>30-45 minutes</strong></p>
+                <button class="checkout-btn" id="continueShoppingBtn"><span id="continueShoppingText">Continue Shopping</span></button>
+            </div>
+        </div>
+    </div>
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-column">
+                <h3>Shishi</h3>
+                <p id="footerAbout">Delivering delicious meals to your doorstep since 2023. Order now and enjoy the best dining experience at home.</p>
+                <div class="social-icons">
+                    <a href="#"><i>📱</i></a>
+                    <a href="#"><i>📘</i></a>
+                    <a href="#"><i>📸</i></a>
+                    <a href="#"><i>🐦</i></a>
+                </div>
+            </div>
+            <div class="footer-column">
+                <h3 id="quickLinksTitle">Quick Links</h3>
+                <ul>
+                    <li><a href="#" id="footerHome">Home</a></li>
+                    <li><a href="#" id="footerMenu">Menu</a></li>
+                    <li><a href="#" id="footerAboutUs">About Us</a></li>
+                    <li><a href="#" id="footerContact">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3 id="supportTitle">Support</h3>
+                <ul>
+                    <li><a href="#" id="footerFAQ">FAQ</a></li>
+                    <li><a href="#" id="footerPrivacy">Privacy Policy</a></li>
+                    <li><a href="#" id="footerTerms">Terms of Service</a></li>
+                    <li><a href="#" id="footerDelivery">Delivery Information</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3 id="contactUsTitle">Contact Us</h3>
+                <ul>
+                    <li id="footerAddress">123 Food Street, Foodville</li>
+                    <li id="footerPhone">Phone: (255) 755028452</li>
+                    <li id="footerEmail">Email: officialshilole@gmail.com</li>
+                    <li id="footerHours">Open: 9AM - 11PM Daily</li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright" id="copyrightText">
+            &copy; 2025 Shishi Food. All rights reserved.
+        </div>
+    </footer>
+    <script>
+        // Language translations
+        const translations = {
+            en: {
+                appName: "Shishi",
+                heroTitle: "Delicious Food Delivered To Your Doorstep",
+                heroSubtitle: "Order from your favorite restaurants with just a few clicks and enjoy a quick delivery service",
+                searchPlaceholder: "Search for restaurants or dishes...",
+                searchBtn: "Search",
+                menuTitle: "Our Menu",
+                categoryAll: "All",
+                categoryBurgers: "Burgers",
+                categoryPizza: "Pizza",
+                categorySushi: "Sushi",
+                categoryPasta: "Pasta",
+                categorySalads: "Salads",
+                categoryDesserts: "Desserts",
+                categoryDrinks: "Drinks",
+                bottomNavHomeText: "Home",
+                bottomNavMenuText: "Menu",
+                bottomNavCartText: "Cart",
+                bottomNavFavoritesText: "Favorites",
+                bottomNavAccountText: "Account",
+                cartTitle: "Your Cart",
+                totalText: "Total:",
+                paymentTitle: "Select Payment Method",
+                deliveryInfoTitle: "Delivery Information",
+                deliveryNamePlaceholder: "Your Name",
+                deliveryPhonePlaceholder: "Phone Number",
+                deliveryAddressPlaceholder: "Delivery Address",
+                deliveryNotesPlaceholder: "Special Instructions (optional)",
+                checkoutText: "Proceed to Payment",
+                confirmationTitle: "Order Confirmed!",
+                confirmationText1: "Your payment was successful and your order is being prepared.",
+                confirmationText2: "You will receive a payment confirmation on your phone shortly.",
+                deliveryTimeText: "Estimated delivery time:",
+                continueShoppingText: "Continue Shopping",
+                footerAbout: "Delivering delicious meals to your doorstep since 2023. Order now and enjoy the best dining experience at home.",
+                quickLinksTitle: "Quick Links",
+                footerHome: "Home",
+                footerMenu: "Menu",
+                footerAboutUs: "About Us",
+                footerContact: "Contact",
+                supportTitle: "Support",
+                footerFAQ: "FAQ",
+                footerPrivacy: "Privacy Policy",
+                footerTerms: "Terms of Service",
+                footerDelivery: "Delivery Information",
+                contactUsTitle: "Contact Us",
+                footerAddress: "123 Food Street, Foodville",
+                footerPhone: "Phone: (255) 755028452",
+                footerEmail: "Email: officialshilole@gmail.com",
+                footerHours: "Open: 9AM - 11PM Daily",
+                copyrightText: "© 2025 Shishi Food. All rights reserved."
+            },
+            sw: {
+                appName: "Shishi",
+                heroTitle: "Chakula Kitamu Kikifika Mlango Wako",
+                heroSubtitle: "Agiza kutoka kwa mikahawa unayopenda kwa kubofya kidogo na ufurahie huduma ya uwasilishaji wa haraka",
+                searchPlaceholder: "Tafuta mgahawa au vyakula...",
+                searchBtn: "Tafuta",
+                menuTitle: "Menu Yetu",
+                categoryAll: "Zote",
+                categoryBurgers: "Burga",
+                categoryPizza: "Pizza",
+                categorySushi: "Sushi",
+                categoryPasta: "Pasta",
+                categorySalads: "Saladi",
+                categoryDesserts: "Vyamsha Tumbo",
+                categoryDrinks: "Vinywaji",
+                bottomNavHomeText: "Nyumbani",
+                bottomNavMenuText: "Menu",
+                bottomNavCartText: "Mkokoteni",
+                bottomNavFavoritesText: "Vipendwa",
+                bottomNavAccountText: "Akaunti",
+                cartTitle: "Mkokoteni Wako",
+                totalText: "Jumla:",
+                paymentTitle: "Chagua Mfumo wa Malipo",
+                deliveryInfoTitle: "Taarifa za Uwasilishaji",
+                deliveryNamePlaceholder: "Jina Lako",
+                deliveryPhonePlaceholder: "Nambari ya Simu",
+                deliveryAddressPlaceholder: "Anwani ya Uwasilishaji",
+                deliveryNotesPlaceholder: "Maagizo maalum (si lazima)",
+                checkoutText: "Endelea kwa Malipo",
+                confirmationTitle: "Agizo Limethibitishwa!",
+                confirmationText1: "Malipo yako yamefanikiwa na agizo lako tayari linatayarishwa.",
+                confirmationText2: "Utapokea uthibitisho wa malipo kwenye simu yako hivi karibuni.",
+                deliveryTimeText: "Muda wa kukadiria uwasilishaji:",
+                continueShoppingText: "Endelea Kununua",
+                footerAbout: "Tunawasilisha vyakula vyenye ladha kwenye mlango wako tangu 2023. Agiza sasa na ufurahie uzoefu bora wa kula nyumbani.",
+                quickLinksTitle: "Viungo vya Haraka",
+                footerHome: "Nyumbani",
+                footerMenu: "Menu",
+                footerAboutUs: "Kuhusu Sisi",
+                footerContact: "Mawasiliano",
+                supportTitle: "Msaada",
+                footerFAQ: "Maswali Yanayoulizwa Mara kwa Mara",
+                footerPrivacy: "Sera ya Faragha",
+                footerTerms: "Sheria na Masharti",
+                footerDelivery: "Taarifa za Uwasilishaji",
+                contactUsTitle: "Wasiliana Nasi",
+                footerAddress: "Mitaa ya Chakula 123, Jiji la Chakula",
+                footerPhone: "Simu: (255) 755028452",
+                footerEmail: "Barua pepe: officialshilole@gmail.com",
+                footerHours: "Wazi: 9AM - 11PM Kila Siku",
+                copyrightText: "© 2025 Shishi Food. Haki zote zimehifadhiwa."
+            }
+        };
+
+        // Set initial language
+        let currentLanguage = 'en';
+
+        // Function to change language
+        function changeLanguage(lang) {
+            currentLanguage = lang;
+            const elements = translations[lang];
+            
+            // Update all elements with translations
+            for (const [key, value] of Object.entries(elements)) {
+                const element = document.getElementById(key);
+                if (element) {
+                    if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
+                        element.placeholder = value;
+                    } else {
+                        element.textContent = value;
+                    }
+                }
+            }
+            // Update active language button
+            document.getElementById('englishBtn').classList.toggle('active', lang === 'en');
+            document.getElementById('swahiliBtn').classList.toggle('active', lang === 'sw');
+            
+            // Update food items display with new language
+            displayFoodItems();
+            
+            // Update cart with new language
+            updateCart();
+            
+            // Add Swahili text class if language is Swahili
+            if (lang === 'sw') {
+                document.body.classList.add('swahili-text');
+            } else {
+                document.body.classList.remove('swahili-text');
+            }
+        }
+
+        // Extensive food data with 5+ items per category
+        const foodItems = [
+            // Burgers (6 items)
+            {
+                id: 1,
+                title: "Classic Cheeseburger",
+                title_sw: "Burga ya Classic yenye Jibini",
+                description: "Juicy beef patty with melted cheese, fresh lettuce, tomato, and our special sauce.",
+                description_sw: "Nyama ya ng'ombe yenye juisi na jibini iliyoyeyuka, lettuce mbichi, nyanya, na mchuzi wetu maalum.",
+                price: 15000,
+                category: "Burgers",
+                category_sw: "Burga",
+                image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 2,
+                title: "BBQ Bacon Burger",
+                title_sw: "Burga ya Bacon ya BBQ",
+                description: "Beef patty with crispy bacon, cheddar cheese, and smoky BBQ sauce.",
+                description_sw: "Nyama ya ng'ombe na bacon iliyokaranga, jibini ya cheddar, na mchuzi wa BBQ wenye harufu ya moshi.",
+                price: 18000,
+                category: "Burgers",
+                category_sw: "Burga",
+                image: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 3,
+                title: "Mushroom Swiss Burger",
+                title_sw: "Burga ya Uyoga na Jibini ya Swiss",
+                description: "Juicy beef patty topped with sautéed mushrooms and melted Swiss cheese.",
+                description_sw: "Nyama ya ng'ombe yenye juisi na uyoga uliokarangwa na jibini ya Swiss iliyoyeyuka.",
+                price: 17000,
+                category: "Burgers",
+                category_sw: "Burga",
+                image: "https://images.unsplash.com/photo-1536510233921-8e5043fce771?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 4,
+                title: "Spicy Chicken Burger",
+                title_sw: "Burga ya Kuku ya Spicy",
+                description: "Crispy chicken breast with spicy mayo, jalapeños, and pepper jack cheese.",
+                description_sw: "Kifua cha kuku kilichokaranga na mayo yenye pilipili, jalapeños, na jibini ya pepper jack.",
+                price: 16000,
+                category: "Burgers",
+                category_sw: "Burga",
+                image: "https://images.unsplash.com/photo-1603064752734-4c48eff53d05?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 5,
+                title: "Veggie Burger",
+                title_sw: "Burga ya Mboga",
+                description: "Plant-based patty with avocado, sprouts, and garlic aioli on a whole wheat bun.",
+                description_sw: "Burga ya mmea na parachichi, sprouts, na aioli ya vitunguu kwenye mkate wa ngano nzima.",
+                price: 14000,
+                category: "Burgers",
+                category_sw: "Burga",
+                image: "https://images.unsplash.com/photo-1553272725-086100aecf5e?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 6,
+                title: "Double Deluxe Burger",
+                title_sw: "Burga ya Double Deluxe",
+                description: "Two beef patties with double cheese, bacon, and all the fixings.",
+                description_sw: "Vipande viwili vya nyama ya ng'ombe na jibini mara mbili, bacon, na viungo vyote.",
+                price: 22000,
+                category: "Burgers",
+                category_sw: "Burga",
+                image: "https://images.unsplash.com/photo-1586190848861-99aa4a171e90?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            // Pizza (6 items)
+            {
+                id: 7,
+                title: "Pepperoni Pizza",
+                title_sw: "Pizza ya Pepperoni",
+                description: "Classic pizza with tomato sauce, mozzarella cheese, and spicy pepperoni.",
+                description_sw: "Pizza ya kawaida na mchuzi wa nyanya, jibini ya mozzarella, na pepperoni yenye pilipili.",
+                price: 22000,
+                category: "Pizza",
+                category_sw: "Pizza",
+                image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 8,
+                title: "Margherita Pizza",
+                title_sw: "Pizza ya Margherita",
+                description: "Simple and delicious with tomato sauce, fresh mozzarella, and basil.",
+                description_sw: "Rahisi na tamu na mchuzi wa nyanya, mozzarella mbichi, na basil.",
+                price: 20000,
+                category: "Pizza",
+                category_sw: "Pizza",
+                image: "https://images.unsplash.com/photo-1595854341625-f33ee10dbf94?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 9,
+                title: "Hawaiian Pizza",
+                title_sw: "Pizza ya Hawaiian",
+                description: "Controversial but delicious with ham, pineapple, and mozzarella cheese.",
+                description_sw: "Inayochangia mjadala lakini tamu na ham, nanasi, na jibini ya mozzarella.",
+                price: 23000,
+                category: "Pizza",
+                category_sw: "Pizza",
+                image: "https://images.unsplash.com/photo-1601924582970-9238bcb495d9?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 10,
+                title: "Vegetarian Pizza",
+                title_sw: "Pizza ya Mboga",
+                description: "Loaded with bell peppers, mushrooms, onions, olives, and tomatoes.",
+                description_sw: "Imejaa pilipili hoho, uyoga, vitunguu, zeituni, na nyanya.",
+                price: 21000,
+                category: "Pizza",
+                category_sw: "Pizza",
+                image: "https://images.unsplash.com/photo-1593504049359-74330189a345?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 11,
+                title: "Meat Lovers Pizza",
+                title_sw: "Pizza ya Wapenda Nyama",
+                description: "Pepperoni, sausage, ham, and bacon on a cheesy tomato base.",
+                description_sw: "Pepperoni, soseji, ham, na bacon kwenye msingi wa nyanya yenye jibini.",
+                price: 25000,
+                category: "Pizza",
+                category_sw: "Pizza",
+                image: "https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 12,
+                title: "BBQ Chicken Pizza",
+                title_sw: "Pizza ya Kuku ya BBQ",
+                description: "Grilled chicken, red onions, and cilantro on a BBQ sauce base.",
+                description_sw: "Kuku ya kuchoma, vitunguu vyekundu, na cilantro kwenye msingi wa mchuzi wa BBQ.",
+                price: 24000,
+                category: "Pizza",
+                category_sw: "Pizza",
+                image: "https://images.unsplash.com/photo-1620374645498-af6bd681a0bd?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            // Sushi (6 items)
+            {
+                id: 13,
+                title: "California Roll",
+                title_sw: "Roll ya California",
+                description: "Fresh crab meat, avocado, and cucumber wrapped in seaweed and rice.",
+                description_sw: "Nyama ya kaa mbichi, parachichi, na tango iliyofungwa kwenye mwani na mchele.",
+                price: 18000,
+                category: "Sushi",
+                category_sw: "Sushi",
+                image: "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 14,
+                title: "Spicy Tuna Roll",
+                title_sw: "Roll ya Tuna yenye Spicy",
+                description: "Fresh tuna mixed with spicy mayo, wrapped in seaweed and rice.",
+                description_sw: "Tuna mbichi iliyochanganywa na mayo yenye pilipili, imefungwa kwenye mwani na mchele.",
+                price: 20000,
+                category: "Sushi",
+                category_sw: "Sushi",
+                image: "https://images.unsplash.com/photo-1617196034183-421b4917c92d?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 15,
+                title: "Dragon Roll",
+                title_sw: "Roll ya Dragon",
+                description: "Eel and cucumber inside, avocado on top, drizzled with eel sauce.",
+                description_sw: "Jonge na tango ndani, parachichi juu, iliyonyunyizwa mchuzi wa jonge.",
+                price: 22000,
+                category: "Sushi",
+                category_sw: "Sushi",
+                image: "https://images.unsplash.com/photo-1617196035154-9b9f9a181575?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 16,
+                title: "Salmon Nigiri",
+                title_sw: "Nigiri ya Salmon",
+                description: "Fresh slices of salmon on pressed rice, served with wasabi.",
+                description_sw: "Vipande vya salmon mbichi kwenye mchele ulioshibana, hutolewa na wasabi.",
+                price: 16000,
+                category: "Sushi",
+                category_sw: "Sushi",
+                image: "https://images.unsplash.com/photo-1617196035154-9b9f9a181575?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 17,
+                title: "Rainbow Roll",
+                title_sw: "Roll ya Rainbow",
+                description: "California roll topped with assorted fish - salmon, tuna, and yellowtail.",
+                description_sw: "Roll ya California iliyotiwa samaki mbalimbali - salmon, tuna, na yellowtail.",
+                price: 24000,
+                category: "Sushi",
+                category_sw: "Sushi",
+                image: "https://images.unsplash.com/photo-1611143669185-af224c5f0e38?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 18,
+                title: "Tempura Roll",
+                title_sw: "Roll ya Tempura",
+                description: "Shrimp tempura, avocado, and cucumber with tempura flakes.",
+                description_sw: "Tempura ya uduvi, parachichi, na tango na vipande vya tempura.",
+                price: 20000,
+                category: "Sushi",
+                category_sw: "Sushi",
+                image: "https://images.unsplash.com/photo-1617196035154-9b9f9a181575?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            // Pasta (5 items)
+            {
+                id: 19,
+                title: "Spaghetti Carbonara",
+                title_sw: "Spaghetti Carbonara",
+                description: "Classic Italian pasta with creamy sauce, pancetta, and parmesan cheese.",
+                description_sw: "Pasta ya Kiitaliano ya kawaida na mchuzi wa cream, pancetta, na jibini ya parmesan.",
+                price: 18000,
+                category: "Pasta",
+                category_sw: "Pasta",
+                image: "https://images.unsplash.com/photo-1555949258-eb67b1ef0ceb?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 20,
+                title: "Fettuccine Alfredo",
+                title_sw: "Fettuccine Alfredo",
+                description: "Ribbon pasta with rich creamy Alfredo sauce and parmesan cheese.",
+                description_sw: "Pasta ya utepe na mchuzi mnono wa Alfredo na jibini ya parmesan.",
+                price: 17000,
+                category: "Pasta",
+                category_sw: "Pasta",
+                image: "https://images.unsplash.com/photo-1473093295043-cdd812d0e601?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 21,
+                title: "Penne Arrabiata",
+                title_sw: "Penne Arrabiata",
+                description: "Penne pasta with spicy tomato sauce, garlic, and chili flakes.",
+                description_sw: "Pasta ya penne na mchuzi wa nyanya wenye pilipili, vitunguu, na vipande vya pilipili.",
+                price: 16000,
+                category: "Pasta",
+                category_sw: "Pasta",
+                image: "https://images.unsplash.com/photo-1611270636750-4dac2ccee034?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 22,
+                title: "Lasagna Bolognese",
+                title_sw: "Lasagna Bolognese",
+                description: "Layers of pasta, meat sauce, béchamel, and cheese baked to perfection.",
+                description_sw: "Safu za pasta, mchuzi wa nyama, béchamel, na jibini zilizookwa hadi kukomaa.",
+                price: 20000,
+                category: "Pasta",
+                category_sw: "Pasta",
+                image: "https://images.unsplash.com/photo-1574894709920-11b28e7367e3?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 23,
+                title: "Shrimp Scampi",
+                title_sw: "Shrimp Scampi",
+                description: "Linguine pasta with garlic butter sauce, white wine, and fresh shrimp.",
+                description_sw: "Pasta ya linguine na mchuzi wa siagi ya vitunguu, divai nyeupe, na uduvi mbichi.",
+                price: 22000,
+                category: "Pasta",
+                category_sw: "Pasta",
+                image: "https://images.unsplash.com/photo-1555949258-eb67b1ef0ceb?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            // Salads (5 items)
+            {
+                id: 24,
+                title: "Caesar Salad",
+                title_sw: "Saladi ya Caesar",
+                description: "Fresh romaine lettuce with croutons, parmesan cheese, and Caesar dressing.",
+                description_sw: "Lettuce ya romaine mbichi na croutons, jibini ya parmesan, na mchuzi wa Caesar.",
+                price: 12000,
+                category: "Salads",
+                category_sw: "Saladi",
+                image: "https://images.unsplash.com/photo-1546793665-c74683f339c1?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 25,
+                title: "Greek Salad",
+                title_sw: "Saladi ya Kigiriki",
+                description: "Cucumbers, tomatoes, red onion, feta cheese, and olives with olive oil.",
+                description_sw: "Tango, nyanya, kitunguu chekundu, jibini ya feta, na zeituni na mafuta ya zeituni.",
+                price: 13000,
+                category: "Salads",
+                category_sw: "Saladi",
+                image: "https://images.unsplash.com/photo-1607532941433-304659e8198a?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 26,
+                title: "Cobb Salad",
+                title_sw: "Saladi ya Cobb",
+                description: "Chopped salad with chicken, bacon, eggs, avocado, and blue cheese.",
+                description_sw: "Saladi iliyokatwa na kuku, bacon, mayai, parachichi, na jibini ya bluu.",
+                price: 15000,
+                category: "Salads",
+                category_sw: "Saladi",
+                image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 27,
+                title: "Asian Chicken Salad",
+                title_sw: "Saladi ya Kuku ya Kiasia",
+                description: "Mixed greens with grilled chicken, mandarin oranges, and sesame dressing.",
+                description_sw: "Mboga mchanganyiko na kuku ya kuchoma, machungwa ya mandarin, na mchuzi wa ufuta.",
+                price: 14000,
+                category: "Salads",
+                category_sw: "Saladi",
+                image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 28,
+                title: "Quinoa Salad",
+                title_sw: "Saladi ya Quinoa",
+                description: "Quinoa with roasted vegetables, feta cheese, and lemon vinaigrette.",
+                description_sw: "Quinoa na mboga zilizokarangwa, jibini ya feta, na mchuzi wa limau.",
+                price: 14000,
+                category: "Salads",
+                category_sw: "Saladi",
+                image: "https://images.unsplash.com/photo-1546069901-6586ba033cce?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            
+            // Desserts (6 items)
+            {
+                id: 29,
+                title: "Chocolate Lava Cake",
+                title_sw: "Keki ya Lava ya Chokoleti",
+                description: "Warm chocolate cake with a molten center, served with vanilla ice cream.",
+                description_sw: "Keki ya chokoleti yenye joto na kituo cha kioevu, hutolewa na aiskrimu ya vanila.",
+                price: 10000,
+                category: "Desserts",
+                category_sw: "Vyamsha Tumbo",
+                image: "https://images.unsplash.com/photo-1564355808539-22fda35bed7e?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 30,
+                title: "New York Cheesecake",
+                title_sw: "Cheesecake ya New York",
+                description: "Classic creamy cheesecake with strawberry topping.",
+                description_sw: "Cheesecake ya kawaida yenye cream na topping ya stroberi.",
+                price: 9000,
+                category: "Desserts",
+                category_sw: "Vyamsha Tumbo",
+                image: "https://images.unsplash.com/photo-1571115177098-24ec42ed204d?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 31,
+                title: "Tiramisu",
+                title_sw: "Tiramisu",
+                description: "Italian dessert with layers of coffee-soaked ladyfingers and mascarpone cream.",
+                description_sw: "Dessert ya Kiitaliano na safu za ladyfingers zilizowekwa kwenye kahawa na cream ya mascarpone.",
+                price: 11000,
+                category: "Desserts",
+                category_sw: "Vyamsha Tumbo",
+                image: "https://images.unsplash.com/photo-1535920527002-b35e96722eb9?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 32,
+                title: "Apple Pie",
+                title_sw: "Pie ya Tufaha",
+                description: "Flaky crust filled with cinnamon-spiced apples, served with vanilla ice cream.",
+                description_sw: "Ukoko wenye kuvunjika na tufaha zilizo na mdalasini, hutolewa na aiskrimu ya vanila.",
+                price: 9000,
+                category: "Desserts",
+                category_sw: "Vyamsha Tumbo",
+                image: "https://images.unsplash.com/photo-1561626629-8e9c1ab6b3f3?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 33,
+                title: "Chocolate Mousse",
+                title_sw: "Mousse ya Chokoleti",
+                description: "Light and airy chocolate mousse topped with whipped cream.",
+                description_sw: "Mousse nyepesi ya chokoleti iliyotiwa cream iliyopigwa.",
+                price: 8000,
+                category: "Desserts",
+                category_sw: "Vyamsha Tumbo",
+                image: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 34,
+                title: "Crème Brûlée",
+                title_sw: "Crème Brûlée",
+                description: "Rich custard topped with a layer of hardened caramelized sugar.",
+                description_sw: "Custard mnono iliyotiwa safu ya sukari iliyokaramu na kukauka.",
+                price: 10000,
+                category: "Desserts",
+                category_sw: "Vyamsha Tumbo",
+                image: "https://images.unsplash.com/photo-1551218808-94e220e084d2?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            // Drinks (6 items)
+            {
+                id: 35,
+                title: "Iced Caramel Latte",
+                title_sw: "Latte ya Barafu ya Karamel",
+                description: "Espresso with milk, caramel syrup, and ice for a refreshing drink.",
+                description_sw: "Espresso na maziwa, syrup ya karamel, na barafu kwa kinywaji cha kufurahisha.",
+                price: 7000,
+                category: "Drinks",
+                category_sw: "Vinywaji",
+                image: "https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 36,
+                title: "Fresh Orange Juice",
+                title_sw: "Juisi ya Chungwa Mbichi",
+                description: "Freshly squeezed orange juice, served chilled.",
+                description_sw: "Juisi ya chungwa iliyokamuliwa, hutolewa ikiwa baridi.",
+                price: 5000,
+                category: "Drinks",
+                category_sw: "Vinywaji",
+                image: "https://images.unsplash.com/photo-1603569283847-aa295f0d016a?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 37,
+                title: "Strawberry Lemonade",
+                title_sw: "Lemonadi ya Stroberi",
+                description: "Homemade lemonade with fresh strawberry puree.",
+                description_sw: "Lemonadi ya nyumbani na puree ya stroberi mbichi.",
+                price: 6000,
+                category: "Drinks",
+                category_sw: "Vinywaji",
+                image: "https://images.unsplash.com/photo-1551751299-1b51cab2694c?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 38,
+                title: "Mango Smoothie",
+                title_sw: "Smoothie ya Maembe",
+                description: "Blended mango with yogurt and a touch of honey.",
+                description_sw: "Maembe yaliyochanganywa na yogurt na kidogo ya asali.",
+                price: 7000,
+                category: "Drinks",
+                category_sw: "Vinywaji",
+                image: "https://images.unsplash.com/photo-1505576399279-565b52d4ac71?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 39,
+                title: "Iced Tea",
+                title_sw: "Chai ya Barafu",
+                description: "Freshly brewed iced tea with lemon slices.",
+                description_sw: "Chai iliyowekwa barafu na vipande vya limau.",
+                price: 5000,
+                category: "Drinks",
+                category_sw: "Vinywaji",
+                image: "https://images.unsplash.com/photo-1558160074-4d7d8bdf4256?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 40,
+                title: "Sparkling Water",
+                title_sw: "Maji ya Bubble",
+                description: "Carbonated mineral water with a slice of lime.",
+                description_sw: "Maji ya madini yenye bubble na kipande cha ndimu.",
+                price: 4000,
+                category: "Drinks",
+                category_sw: "Vinywaji",
+                image: "https://images.unsplash.com/photo-1560512823-829485b8bf24?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80"
+            }
+        ];
+
+        // Cart functionality
+        let cart = [];
+        let selectedPaymentMethod = null;
+        const cartModal = document.getElementById('cartModal');
+        const cartIcon = document.getElementById('cartIcon');
+        const closeModal = document.getElementById('closeModal');
+        const cartItemsContainer = document.getElementById('cartItems');
+        const cartCount = document.getElementById('cartCount');
+        const cartTotal = document.getElementById('cartTotal');
+        const foodGrid = document.getElementById('foodGrid');
+        const checkoutBtn = document.getElementById('checkoutBtn');
+        const cartContent = document.getElementById('cartContent');
+        const orderConfirmation = document.getElementById('orderConfirmation');
+        const continueShoppingBtn = document.getElementById('continueShoppingBtn');
+
+        // Display food items
+        function displayFoodItems(items = foodItems) {
+            foodGrid.innerHTML = '';
+            items.forEach(item => {
+                const title = currentLanguage === 'en' ? item.title : item.title_sw;
+                const description = currentLanguage === 'en' ? item.description : item.description_sw;
+                const category = currentLanguage === 'en' ? item.category : item.category_sw;
+                const addToCartText = currentLanguage === 'en' ? 'Add to Cart' : 'Ongeza kwa Cart';
+                
+                const foodCard = document.createElement('div');
+                foodCard.className = 'food-card';
+                foodCard.innerHTML = `
+                    <div class="food-img">
+                        <img src="${item.image}" alt="${title}">
+                        <span class="category-badge">${category}</span>
+                    </div>
+                    <div class="food-info">
+                        <h3 class="food-title">${title}</h3>
+                        <p class="food-description">${description}</p>
+                        <p class="food-price">Tsh ${item.price.toLocaleString()}</p>
+                        <button class="add-to-cart" data-id="${item.id}">${addToCartText}</button>
+                    </div>
+                `;
+                foodGrid.appendChild(foodCard);
+            });
+
+            // Add event listeners to "Add to Cart" buttons
+            document.querySelectorAll('.add-to-cart').forEach(button => {
+                button.addEventListener('click', addToCart);
+            });
+        }
+
+        // Add item to cart
+        function addToCart(e) {
+            const id = parseInt(e.target.getAttribute('data-id'));
+            const item = foodItems.find(item => item.id === id);
+            
+            const existingItem = cart.find(cartItem => cartItem.id === id);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    ...item,
+                    quantity: 1
+                });
+            }
+            
+            updateCart();
+            
+            // Show a quick notification
+            const notificationText = currentLanguage === 'en' 
+                ? `${item.title} added to cart!` 
+                : `${item.title_sw} imeongezwa kwa cart!`;
+            showNotification(notificationText);
+        }
+
+        // Show notification
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 10);
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Update cart UI
+        function updateCart() {
+            // Update cart count
+            const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+            cartCount.textContent = totalItems;
+            
+            // Update cart modal
+            cartItemsContainer.innerHTML = '';
+            let totalPrice = 0;
+            
+            if (cart.length === 0) {
+                const emptyCartText = currentLanguage === 'en' ? 'Your cart is empty' : 'Cart yako ni tupu';
+                cartItemsContainer.innerHTML = `<p>${emptyCartText}</p>`;
+                checkoutBtn.disabled = true;
+            } else {
+                cart.forEach(item => {
+                    const itemTotal = item.price * item.quantity;
+                    totalPrice += itemTotal;
+                    
+                    const title = currentLanguage === 'en' ? item.title : item.title_sw;
+                    
+                    const cartItem = document.createElement('div');
+                    cartItem.className = 'cart-item';
+                    cartItem.innerHTML = `
+                        <div class="cart-item-info">
+                            <div class="cart-item-title">${title}</div>
+                            <div class="cart-item-price">Tsh ${item.price.toLocaleString()}</div>
+                        </div>
+                        <div class="cart-item-quantity">
+                            <button class="quantity-btn minus" data-id="${item.id}">-</button>
+                            <span class="quantity">${item.quantity}</span>
+                            <button class="quantity-btn plus" data-id="${item.id}">+</button>
+                        </div>
+                        <div class="remove-item" data-id="${item.id}">🗑️</div>
+                    `;
+                    cartItemsContainer.appendChild(cartItem);
+                });
+                
+                // Enable checkout button only if payment method is selected
+                checkoutBtn.disabled = selectedPaymentMethod === null;
+            }
+            
+            // Update total price
+            cartTotal.textContent = totalPrice.toLocaleString();
+            
+            // Add event listeners to quantity buttons
+            document.querySelectorAll('.quantity-btn').forEach(button => {
+                button.addEventListener('click', updateQuantity);
+            });
+            
+            // Add event listeners to remove buttons
+            document.querySelectorAll('.remove-item').forEach(button => {
+                button.addEventListener('click', removeItem);
+            });
+        }
+
+        // Update item quantity in cart
+        function updateQuantity(e) {
+            const id = parseInt(e.target.getAttribute('data-id'));
+            const item = cart.find(item => item.id === id);
+            
+            if (e.target.classList.contains('plus')) {
+                item.quantity += 1;
+            } else if (e.target.classList.contains('minus')) {
+                if (item.quantity > 1) {
+                    item.quantity -= 1;
+                } else {
+                    // Remove item if quantity reaches 0
+                    cart = cart.filter(item => item.id !== id);
+                }
+            }
+            
+            updateCart();
+        }
+
+        // Remove item from cart
+        function removeItem(e) {
+            const id = parseInt(e.target.getAttribute('data-id'));
+            cart = cart.filter(item => item.id !== id);
+            updateCart();
+        }
+
+        // Category filtering
+        document.querySelectorAll('.category').forEach(category => {
+            category.addEventListener('click', function() {
+                // Update active category
+                document.querySelectorAll('.category').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+                
+                const categoryName = this.getAttribute('data-category');
+                if (categoryName === 'all') {
+                    displayFoodItems();
+                } else {
+                    const filteredItems = foodItems.filter(item => item.category === categoryName);
+                    displayFoodItems(filteredItems);
+                }
+            });
+        });
+
+        // Payment method selection
+        document.querySelectorAll('.payment-method').forEach(method => {
+            method.addEventListener('click', function() {
+                document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('active'));
+                this.classList.add('active');
+                selectedPaymentMethod = this.getAttribute('data-method');
+                checkoutBtn.disabled = cart.length === 0;
+            });
+        });
+
+        // Checkout process
+        checkoutBtn.addEventListener('click', function() {
+            const name = document.getElementById('deliveryName').value;
+            const phone = document.getElementById('deliveryPhone').value;
+            const address = document.getElementById('deliveryAddress').value;
+            
+            if (!name || !phone || !address) {
+                const alertText = currentLanguage === 'en' 
+                    ? 'Please fill in all required delivery information' 
+                    : 'Tafadhali jaza taarifa zote za muhimu za uwasilishaji';
+                alert(alertText);
+                return;
+            }
+            
+            if (!selectedPaymentMethod) {
+                const alertText = currentLanguage === 'en' 
+                    ? 'Please select a payment method' 
+                    : 'Tafadhali chagua njia ya malipo';
+                alert(alertText);
+                return;
+            }
+            
+            // In a real app, this would connect to a payment gateway API
+            processPayment();
+        });
+
+        // Simulate payment processing
+        function processPayment() {
+            // Show loading state
+            checkoutBtn.disabled = true;
+            const processingText = currentLanguage === 'en' 
+                ? 'Processing Payment...' 
+                : 'Inachakata Malipo...';
+            checkoutBtn.innerHTML = `<span id="checkoutText">${processingText}</span>`;
+            
+            // Simulate API call delay
+            setTimeout(() => {
+                // Show confirmation
+                cartContent.style.display = 'none';
+                orderConfirmation.style.display = 'block';
+                
+                // In a real app, you would:
+                // 1. Send order to your backend
+                // 2. Process payment via the selected mobile money API
+                // 3. Handle the response
+                
+                // For demo purposes, we're just showing the confirmation
+            }, 2000);
+        }
+
+        // Continue shopping
+        continueShoppingBtn.addEventListener('click', function() {
+            // Reset cart and UI
+            cart = [];
+            updateCart();
+            document.getElementById('deliveryName').value = '';
+            document.getElementById('deliveryPhone').value = '';
+            document.getElementById('deliveryAddress').value = '';
+            document.getElementById('deliveryNotes').value = '';
+            document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('active'));
+            selectedPaymentMethod = null;
+            
+            // Switch back to cart view
+            cartContent.style.display = 'block';
+            orderConfirmation.style.display = 'none';
+            
+            // Reset checkout button
+            checkoutBtn.disabled = true;
+            const checkoutText = currentLanguage === 'en' 
+                ? 'Proceed to Payment' 
+                : 'Endelea kwa Malipo';
+            checkoutBtn.innerHTML = `<span id="checkoutText">${checkoutText}</span>`;
+            
+            // Close modal
+            cartModal.style.display = 'none';
+        });
+
+        // Modal functionality
+        cartIcon.addEventListener('click', () => {
+            cartModal.style.display = 'flex';
+        });
+
+        closeModal.addEventListener('click', () => {
+            cartModal.style.display = 'none';
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === cartModal) {
+                cartModal.style.display = 'none';
+            }
+        });
+
+        // Bottom navigation active state
+        document.querySelectorAll('.bottom-nav .nav-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelectorAll('.bottom-nav .nav-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                // In a real app, this would navigate to different sections
+                // For demo, we'll just show an alert
+                const section = this.id.replace('bottomNav', '');
+                const alertText = currentLanguage === 'en' 
+                    ? `Navigating to ${section} section` 
+                    : `Inaelekeza kwenye sehemu ya ${section}`;
+                showNotification(alertText);
+            });
+        });
+        // Language toggle buttons
+        document.getElementById('englishBtn').addEventListener('click', () => changeLanguage('en'));
+        document.getElementById('swahiliBtn').addEventListener('click', () => changeLanguage('sw'));
+
+        // Initialize the app
+        function initApp() {
+            // Hide splash screen after 2 seconds
+            setTimeout(() => {
+                document.getElementById('splashScreen').classList.add('hidden');
+            }, 2000);
+            
+            // Set initial language
+            changeLanguage('en');
+            
+            // Display food items
+            displayFoodItems();
+        }
+
+        // Start the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initApp);
+
+        // Add notification style
+        const style = document.createElement('style');
+        style.textContent = `
+            .notification {
+                position: fixed;
+                bottom: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background-color: #4CAF50;
+                color: white;
+                padding: 12px 24px;
+                border-radius: 4px;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+                z-index: 1000;
+                opacity: 0;
+                transition: opacity 0.3s;
+            }
+            .notification.show {
+                opacity: 1;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
